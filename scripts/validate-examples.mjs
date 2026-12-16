@@ -58,15 +58,23 @@ for (const major of versions) {
 }
 
 // Package version = newest schema version (major and minor; the patch is free for documentation fixes).
+// While a changeset is pending the release pull request has not bumped the version yet, so the check waits for it:
+// that pull request runs this test again with the bumped package.json.
+const pending = readdirSync(path.join(rootDir, '.changeset')).filter(
+	f => f.endsWith('.md') && f !== 'README.md',
+);
 const newest = versions[versions.length - 1];
 const rootSchema = readJson(`schema/v${newest}/${rootName}.schema.json`);
 const documented = rootSchema.properties?.schemaVersion?.enum?.at(-1);
+const minorOf = version => version.split('.').slice(0, 2).join('.');
 
 if (!documented) {
 	errors.push(`schema/v${newest}/${rootName}.schema.json has no schemaVersion enum.`);
-} else if (
-	pkg.version.split('.').slice(0, 2).join('.') !== documented.split('.').slice(0, 2).join('.')
-) {
+} else if (pending.length) {
+	console.log(
+		`Version check skipped: ${pending.length} pending changeset(s) will bump ${pkg.version}.`,
+	);
+} else if (minorOf(pkg.version) !== minorOf(documented)) {
 	errors.push(
 		`package.json version ${pkg.version} does not match the newest schemaVersion ${documented} (see AI.md).`,
 	);

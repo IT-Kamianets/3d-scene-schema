@@ -41,8 +41,9 @@ GitHub are linked from the Unity side, so never move or rename a file.
   `schema/v{n+1}/`, change the copy, start its `schemaVersion` at `{n+1}.0.0`, and release the package as the next
   major (`{n+1}.0.0`). Keep the old folder in the package. Describe the migration in `BREAKING.md`.
 - **Rule:** the major and minor of the package version MUST equal the `schemaVersion` of the newest schema
-  directory (the last value of the `schemaVersion` enum of the root schema). `npm test` checks it. The patch is
-  free for documentation and example fixes.
+  directory (the last value of the `schemaVersion` enum of the root schema). `npm test` checks it, except while a
+  changeset is pending: the release pull request bumps the package, so do not bump `package.json` by hand in a
+  feature pull request. The patch is free for documentation and example fixes.
 - Releases go through Changesets and a pull request (see `CONTRIBUTING.md`); agents never publish or tag. The
   version in `package.json` is set by hand for the first release only.
 - Keep the schema files byte for byte as authored (`.prettierignore` covers `schema/` and `examples/`).
