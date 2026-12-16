@@ -18,6 +18,34 @@ This allows:
 
 without rewriting the scene format for every runtime.
 
+### Install and use from npm
+
+The schemas are published as the npm package [`@wawjs/3d-scene-schema`](https://www.npmjs.com/package/@wawjs/3d-scene-schema). The package ships JSON only (no code): the schema files under `schema/v1/`, the examples, and the docs. Its version is the `schemaVersion` of the newest schema (package `1.1.0` carries scene schema `1.1.0`). The `$id`s and `$ref`s are not changed, so Ajv resolves the files against each other.
+
+```sh
+npm install @wawjs/3d-scene-schema
+```
+
+In Node (ESM) with Ajv 2020-12:
+
+```js
+import Ajv2020 from 'ajv/dist/2020.js';
+import addFormats from 'ajv-formats';
+import common from '@wawjs/3d-scene-schema/v1/common.schema.json' with { type: 'json' };
+import transform from '@wawjs/3d-scene-schema/v1/transform.schema.json' with { type: 'json' };
+import sceneObject from '@wawjs/3d-scene-schema/v1/scene-object.schema.json' with { type: 'json' };
+import scene from '@wawjs/3d-scene-schema/v1/scene.schema.json' with { type: 'json' };
+
+const ajv = new Ajv2020({ strict: true, allErrors: true });
+addFormats(ajv);
+for (const schema of [common, transform, sceneObject]) ajv.addSchema(schema);
+
+const validate = ajv.compile(scene);
+if (!validate(document)) console.error(validate.errors);
+```
+
+In a bundler (Vite, webpack, esbuild) the same imports work: JSON modules with the `type: 'json'` import attribute are supported, and nothing needs `require`. The examples are exported too: `@wawjs/3d-scene-schema/examples/arena-level.example.json`. Unity and other runtimes keep linking to the files in this repository. See [`AI.md`](AI.md) for coding agents and [`BREAKING.md`](BREAKING.md) for changes that need action.
+
 ### Schema v1 (scanner MVP)
 
 The first milestone across this workspace is getting `vroom-scanner` working end-to-end, so v1 only covers what a Meta Quest room scan actually produces — not the full roadmap below. Files live under [`schema/v1/`](schema/v1/), written as JSON Schema (2020-12), since JSON is what gets stored in Firestore and it's the one format every consumer (Unity, Unreal, web, AI tooling) can read without extra tooling.
